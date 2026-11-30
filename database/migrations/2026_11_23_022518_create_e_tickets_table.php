@@ -10,18 +10,10 @@ return new class extends Migration
     {
         Schema::create('e_tickets', function (Blueprint $table) {
             $table->id();
-
-            $table->foreignId('order_id')
-                ->unique()
-                ->constrained()
-                ->restrictOnDelete();
-
+            $table->foreignId('order_id')->unique()->constrained()->restrictOnDelete();
             $table->string('ticket_code', 100)->unique();
-
             $table->string('qr_code_path')->nullable();
-
             $table->timestamp('issued_at');
-
             $table->timestamps();
         });
     }

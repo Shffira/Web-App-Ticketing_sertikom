@@ -1,0 +1,58 @@
+/* Glassmorphism v1 - The Nice Park Rumpin */
+:root { --glass-border: rgba(255,255,255,.72); }
+
+/* Latar taman: mini-zoo (kiri) menyatu dengan playground (kanan), diburamkan + selubung warna merek */
+.park-bg {
+    position: fixed; inset: 0; z-index: -1; overflow: hidden;
+    background: url('../images/mini-zoo.jpg') center / cover no-repeat #d9ecd2;
+    filter: blur(9px) saturate(1.2); transform: scale(1.08);
+}
+.park-bg::before {
+    content: ""; position: absolute; inset: 0;
+    background: url('../images/playground.jpg') center 65% / cover no-repeat;
+    -webkit-mask-image: linear-gradient(90deg, transparent 12%, #000 70%);
+            mask-image: linear-gradient(90deg, transparent 12%, #000 70%);
+}
+.park-bg::after {
+    content: ""; position: absolute; inset: 0;
+    background:
+        radial-gradient(ellipse 50% 45% at 85% 8%, rgba(255,194,14,.35), transparent 70%),
+        linear-gradient(135deg, rgba(255,251,239,.62), rgba(255,251,239,.5) 50%, rgba(232,233,248,.58));
+}
+.park-bg--vivid::after {
+    background:
+        radial-gradient(ellipse 45% 50% at 15% 90%, rgba(46,107,58,.5), transparent 70%),
+        radial-gradient(ellipse 40% 40% at 90% 10%, rgba(255,194,14,.3), transparent 70%),
+        linear-gradient(120deg, rgba(18,22,107,.84), rgba(26,31,140,.52) 60%, rgba(26,31,140,.36));
+}
+
+/* Kartu kaca */
+.glass, .glass-sun, .glass-leaf, .glass-dark {
+    -webkit-backdrop-filter: blur(18px) saturate(160%);
+            backdrop-filter: blur(18px) saturate(160%);
+    border: 1px solid var(--glass-border);
+    box-shadow: 0 10px 32px rgba(18,22,107,.14), inset 0 1px 0 rgba(255,255,255,.75);
+}
+.glass        { background: rgba(255,255,255,.55); }
+.glass-strong { background: rgba(255,255,255,.78); }
+.glass-sun    { background: linear-gradient(135deg, rgba(255,194,14,.88), rgba(255,217,100,.7)); }
+.glass-leaf   { background: linear-gradient(135deg, rgba(46,107,58,.94), rgba(46,107,58,.78)); border-color: rgba(255,255,255,.35); }
+.glass-dark   { background: rgba(18,22,107,.66); border-color: rgba(255,255,255,.2); box-shadow: 0 10px 32px rgba(18,22,107,.3), inset 0 1px 0 rgba(255,255,255,.18); }
+
+.glass-input {
+    background: rgba(255,255,255,.7); border: 1px solid rgba(255,255,255,.9);
+    box-shadow: inset 0 1px 2px rgba(18,22,107,.08);
+}
+.glass-input:focus { background: rgba(255,255,255,.95); border-color: #1A1F8C; }
+
+/* Tanpa dukungan blur / pengguna meminta transparansi dikurangi: pakai warna solid */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .glass { background: rgba(255,255,255,.92); } .glass-strong { background: #fff; }
+    .glass-dark { background: #1A1F8C; } .glass-sun { background: #FFC20E; } .glass-leaf { background: #2E6B3A; }
+}
+@media (prefers-reduced-transparency: reduce) {
+    .glass, .glass-sun, .glass-leaf, .glass-dark { -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .glass { background: rgba(255,255,255,.94); } .glass-dark { background: #1A1F8C; }
+    .glass-sun { background: #FFC20E; } .glass-leaf { background: #2E6B3A; }
+    .park-bg { filter: none; } .park-bg::before { opacity: .25; }
+}

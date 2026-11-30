@@ -8,16 +8,16 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('school_packages', function (Blueprint $t) {
-        $t->id();
-        $t->string('name');
-        $t->text('description')->nullable();
-        $t->unsignedInteger('price_per_participant');
-        $t->unsignedInteger('min_participants')->default(20);
-        $t->text('facilities')->nullable();
-        $t->boolean('is_active')->default(true);
-        $t->timestamps();
-    });
+        Schema::create('school_packages', function (Blueprint $table) {
+            $table->id();
+            $table->string('name', 100)->unique();
+            $table->text('description')->nullable();
+            $table->unsignedInteger('price_per_person');
+            $table->unsignedInteger('min_participants')->default(20);
+            $table->text('facilities')->nullable();
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
     }
 
     public function down(): void

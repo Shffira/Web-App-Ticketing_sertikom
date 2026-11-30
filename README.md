@@ -1,58 +1,96 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# TicketTheNiceParkRumpin
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+Web app ticketing **The Nice Park Rumpin** (Laravel): pembelian tiket umum, pengajuan paket kunjungan sekolah dengan persetujuan admin, pembayaran Midtrans Sandbox, dan e-ticket.
 
-## About Laravel
+## Fitur
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+**Pelanggan**
+- Daftar, masuk, keluar
+- Katalog dan detail tiket serta paket wisata
+- Pesan tiket umum (total dihitung server, kuota harian dijaga)
+- Ajukan paket sekolah, lalu bayar setelah disetujui admin
+- Bayar lewat Midtrans Snap (Sandbox)
+- E-ticket (QR, bisa dicetak) setelah pembayaran terverifikasi
+- Riwayat pesanan, pengajuan, dan e-ticket
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+**Admin**
+- Dashboard ringkasan (yang perlu ditindaklanjuti, statistik)
+- CRUD tiket umum dan paket wisata
+- Tinjau pengajuan sekolah: setujui (pesanan otomatis dibuat) atau tolak (alasan wajib)
+- Daftar dan detail pesanan, daftar pembayaran
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## Kebutuhan
+PHP 8.3+, Composer, MySQL (Laragon cocok). Node.js tidak diperlukan (Tailwind dimuat lewat CDN).
 
-## Learning Laravel
-
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
-
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
-
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
-
-## Agentic Development
-
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
-
+## Instalasi
 ```bash
-composer require laravel/boost --dev
+composer install
+copy .env.example .env        # Windows (Linux/Mac: cp .env.example .env)
+php artisan key:generate
+```
+Buat database kosong bernama `TicketTheNiceParkRumpin` di MySQL, cek `DB_*` di `.env`, lalu:
+```bash
+php artisan migrate:fresh --seed
+php artisan serve
+```
+Buka http://127.0.0.1:8000.
 
-php artisan boost:install
+## Konfigurasi Midtrans Sandbox
+1. Daftar di https://dashboard.sandbox.midtrans.com, pilih mode **Sandbox**.
+2. Menu *Settings > Access Keys*, salin **Server Key** dan **Client Key**.
+3. Isi di `.env` (jangan pernah commit file `.env`):
+   ```
+   MIDTRANS_SERVER_KEY=SB-Mid-server-xxxx
+   MIDTRANS_CLIENT_KEY=SB-Mid-client-xxxx
+   MIDTRANS_IS_PRODUCTION=false
+   ```
+4. `php artisan config:clear`
+
+**Menguji pembayaran:** buat pesanan, klik *Bayar sekarang*, pilih metode, lalu selesaikan dengan simulator: https://simulator.sandbox.midtrans.com . Setelah itu klik *Periksa status pembayaran* (atau tutup popup, status diperiksa otomatis). Server menanyakan status ke Midtrans, lalu e-ticket terbit bila lunas.
+
+**Notifikasi otomatis (opsional):** Midtrans tidak bisa menjangkau `localhost`. Gunakan tunnel (mis. ngrok), lalu isi *Settings > Payment > Notification URL* dengan `https://<alamat-tunnel>/midtrans/notification`. Tanpa ini, tombol *Periksa status pembayaran* tetap berfungsi.
+
+## Akun uji
+| Peran | Email | Kata sandi |
+|---|---|---|
+| Admin | admin@thenicepark.com | Admin12345 |
+| Pelanggan | pelanggan@nicepark.test | password |
+
+Pelanggan baru bisa mendaftar di `/daftar`. Akun admin hanya dibuat lewat seeder.
+
+## Alur singkat
+1. **Tiket umum:** Katalog, isi tanggal dan jumlah, *Pesan tiket*, *Bayar sekarang*, e-ticket terbit.
+2. **Paket sekolah:** Pelanggan *Ajukan*, admin *Setujui* (atau *Tolak* dengan alasan), pelanggan *Bayar sekarang*, e-ticket terbit.
+
+## Perintah berguna
+```bash
+php artisan test                         # seluruh tes otomatis
+php artisan db:seed --class=DemoSeeder   # 40 pesanan demo untuk uji performa
+php artisan app:benchmark-queries        # jumlah kueri sebelum vs sesudah eager loading
+php artisan orders:expire-pending        # tandai pesanan belum dibayar > 24 jam sebagai kedaluwarsa
+```
+Untuk menjalankan penjadwal pesanan kedaluwarsa otomatis: `php artisan schedule:work`.
+
+## Struktur penting
+```
+app/Http/Controllers/Admin      CRUD tiket, paket, tinjau pengajuan, pesanan, pembayaran
+app/Http/Controllers/Customer   katalog, pesanan, pengajuan, e-ticket
+app/Http/Controllers/MidtransController.php   notifikasi Midtrans
+app/Services/OrderService.php   hitung total di server, kuota, pesanan dari pengajuan
+app/Services/PaymentService.php Snap token, signature, verifikasi status, terbit e-ticket
+app/Http/Middleware/RoleMiddleware.php        pembatasan peran
+lang/id/validation.php          pesan validasi Indonesia
+docs/                           dokumen pra-produksi dan laporan pengujian
 ```
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+## Keamanan (ringkas)
+- Peran `customer` dipaksa di server saat daftar; `role` dari input diabaikan.
+- Halaman admin dan pelanggan dibatasi middleware `role`; pesanan, pengajuan, dan e-ticket hanya bisa dibuka pemiliknya (403 jika bukan).
+- Harga dan total tidak pernah diambil dari browser; dihitung dari database.
+- Notifikasi Midtrans: signature diperiksa, lalu status dikonfirmasi langsung ke server Midtrans. E-ticket hanya terbit jika status lunas **dan** nominal cocok, dan hanya satu kali per pesanan.
+- Kunci Midtrans hanya di `.env` (tidak ada di repository).
 
-## Contributing
-
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
-
-## Code of Conduct
-
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
-
-## Security Vulnerabilities
-
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
-
-## License
-
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Catatan dan batasan
+- Gambar tiket/paket belum ada (kolom gambar tidak dipakai).
+- QR e-ticket digambar di browser memakai pustaka dari cdnjs, jadi perlu internet saat membuka e-ticket.
+- Tailwind lewat CDN cocok untuk pengembangan; untuk produksi pindahkan ke build Vite.

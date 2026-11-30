@@ -8,15 +8,15 @@ return new class extends Migration
 {
     public function up(): void
     {
-        Schema::create('tickets', function (Blueprint $t) {
-        $t->id();
-        $t->string('name');
-        $t->text('description')->nullable();
-        $t->unsignedInteger('price');
-        $t->unsignedInteger('daily_quota')->nullable();
-        $t->boolean('is_active')->default(true);
-        $t->timestamps();
-    });
+        Schema::create('tickets', function (Blueprint $table) {
+            $table->id();
+            $table->string('name', 100)->unique();
+            $table->text('description')->nullable();
+            $table->unsignedInteger('price');
+            $table->unsignedInteger('daily_quota')->nullable(); // null = tanpa batas
+            $table->boolean('is_active')->default(true);
+            $table->timestamps();
+        });
     }
 
     public function down(): void

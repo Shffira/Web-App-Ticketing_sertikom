@@ -8,19 +8,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class SchoolPackage extends Model
 {
     protected $fillable = [
-        'name',
-        'description',
-        'price_per_person',
-        'min_participants',
-        'facilities',
-        'image',
-        'is_active',
+        'name', 'description', 'price_per_person', 'min_participants', 'facilities', 'is_active',
     ];
 
     protected function casts(): array
     {
         return [
-            'price_per_person' => 'decimal:2',
+            'price_per_person' => 'integer',
             'min_participants' => 'integer',
             'is_active' => 'boolean',
         ];

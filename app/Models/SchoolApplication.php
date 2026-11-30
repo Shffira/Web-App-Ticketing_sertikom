@@ -8,19 +8,17 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class SchoolApplication extends Model
 {
+    public const LABELS = [
+        'pending'  => 'Menunggu persetujuan',
+        'approved' => 'Disetujui',
+        'rejected' => 'Ditolak',
+    ];
+
+    public const TONES = ['pending' => 'sun', 'approved' => 'leaf', 'rejected' => 'red'];
+
     protected $fillable = [
-        'user_id',
-        'school_package_id',
-        'school_name',
-        'pic_name',
-        'phone',
-        'visit_date',
-        'participant_count',
-        'notes',
-        'status',
-        'admin_note',
-        'reviewed_by',
-        'reviewed_at',
+        'user_id', 'school_package_id', 'school_name', 'pic_name', 'phone', 'visit_date',
+        'participant_count', 'notes', 'status', 'admin_note', 'reviewed_by', 'reviewed_at',
     ];
 
     protected function casts(): array
@@ -30,6 +28,16 @@ class SchoolApplication extends Model
             'reviewed_at' => 'datetime',
             'participant_count' => 'integer',
         ];
+    }
+
+    public function statusLabel(): string
+    {
+        return self::LABELS[$this->status] ?? $this->status;
+    }
+
+    public function statusTone(): string
+    {
+        return self::TONES[$this->status] ?? 'navy';
     }
 
     public function user(): BelongsTo
@@ -44,10 +52,7 @@ class SchoolApplication extends Model
 
     public function reviewer(): BelongsTo
     {
-        return $this->belongsTo(
-            User::class,
-            'reviewed_by'
-        );
+        return $this->belongsTo(User::class, 'reviewed_by');
     }
 
     public function order(): HasOne

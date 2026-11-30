@@ -6,26 +6,20 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
-       Schema::create('order_items', function (Blueprint $table) {
-        $table->id();
-        $table->foreignId('order_id')->constrained()->cascadeOnDelete();
-        $table->foreignId('ticket_id')->nullable()->constrained()->nullOnDelete();
-        $table->foreignId('school_package_id')->nullable()->constrained()->nullOnDelete();
-        $table->unsignedInteger('quantity');
-        $table->unsignedInteger('unit_price');   // harga disalin saat pesan
-        $table->unsignedBigInteger('subtotal');
-        $table->timestamps();
-    });
+        Schema::create('order_items', function (Blueprint $table) {
+            $table->id();
+            $table->foreignId('order_id')->constrained()->cascadeOnDelete();
+            $table->foreignId('ticket_id')->nullable()->constrained()->nullOnDelete();
+            $table->foreignId('school_package_id')->nullable()->constrained()->nullOnDelete();
+            $table->unsignedInteger('quantity');
+            $table->unsignedInteger('unit_price'); // harga disalin saat pesan
+            $table->unsignedBigInteger('subtotal');
+            $table->timestamps();
+        });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('order_items');

@@ -7,20 +7,13 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Ticket extends Model
 {
-    protected $fillable = [
-        'name',
-        'description',
-        'price',
-        'image',
-        'stock',
-        'is_active',
-    ];
+    protected $fillable = ['name', 'description', 'price', 'daily_quota', 'is_active'];
 
     protected function casts(): array
     {
         return [
-            'price' => 'decimal:2',
-            'stock' => 'integer',
+            'price' => 'integer',
+            'daily_quota' => 'integer',
             'is_active' => 'boolean',
         ];
     }

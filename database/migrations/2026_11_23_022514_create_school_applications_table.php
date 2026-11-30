@@ -1,4 +1,3 @@
-
 <?php
 
 use Illuminate\Database\Migrations\Migration;
@@ -11,37 +10,18 @@ return new class extends Migration
     {
         Schema::create('school_applications', function (Blueprint $table) {
             $table->id();
-
-            $table->foreignId('user_id')
-                ->constrained()
-                ->restrictOnDelete();
-
-            $table->foreignId('school_package_id')
-                ->constrained()
-                ->restrictOnDelete();
-
-            $table->string('school_name');
-            $table->string('pic_name');
+            $table->foreignId('user_id')->constrained()->restrictOnDelete();
+            $table->foreignId('school_package_id')->constrained()->restrictOnDelete();
+            $table->string('school_name', 150);
+            $table->string('pic_name', 100);
             $table->string('phone', 20);
             $table->date('visit_date');
             $table->unsignedInteger('participant_count');
             $table->text('notes')->nullable();
-
-            $table->enum('status', [
-                'pending',
-                'approved',
-                'rejected'
-            ])->default('pending');
-
+            $table->string('status', 20)->default('pending')->index(); // pending | approved | rejected
             $table->text('admin_note')->nullable();
-
-            $table->foreignId('reviewed_by')
-                ->nullable()
-                ->constrained('users')
-                ->nullOnDelete();
-
+            $table->foreignId('reviewed_by')->nullable()->constrained('users')->nullOnDelete();
             $table->timestamp('reviewed_at')->nullable();
-
             $table->timestamps();
         });
     }
