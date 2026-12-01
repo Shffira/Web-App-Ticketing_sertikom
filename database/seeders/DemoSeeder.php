@@ -4,6 +4,7 @@ namespace Database\Seeders;
 
 use App\Models\ETicket;
 use App\Models\Order;
+use App\Models\Payment;
 use App\Models\Ticket;
 use App\Models\User;
 use Illuminate\Database\Seeder;
@@ -46,6 +47,15 @@ class DemoSeeder extends Seeder
             ]);
 
             if ($status === 'paid') {
+                Payment::create([
+                    'order_id' => $order->id,
+                    'midtrans_order_id' => 'DEMO-PAY-'.str_pad((string) $i, 4, '0', STR_PAD_LEFT),
+                    'gross_amount' => $order->total_amount,
+                    'transaction_status' => 'settlement',
+                    'payment_type' => 'bank_transfer',
+                    'paid_at' => now()->subDays(random_int(0, 75)),
+                ]);
+
                 ETicket::create([
                     'order_id' => $order->id,
                     'ticket_code' => 'ET-DEMO'.str_pad((string) $i, 4, '0', STR_PAD_LEFT),

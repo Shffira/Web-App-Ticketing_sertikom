@@ -28,13 +28,13 @@
 <div class="min-h-screen lg:flex">
 
     <header class="lg:hidden print:hidden flex items-center justify-between glass-dark px-4 py-3 text-white">
-        <img src="{{ asset('images/logo.png') }}" alt="The Nice Park Rumpin" class="h-12 rounded-lg bg-white/95 p-1">
+        <img src="{{ asset('images/logo-transparent.png') }}" alt="The Nice Park Rumpin">
         <button id="menuBtn" aria-controls="sidebar" aria-expanded="false" class="rounded-lg px-3 py-2 font-bold hover:bg-white/10">Menu</button>
     </header>
 
     <aside id="sidebar" class="hidden lg:flex print:hidden w-full lg:w-64 shrink-0 flex-col glass-dark text-white lg:sticky lg:top-0 lg:h-screen">
         <div class="hidden lg:block px-5 pt-6 pb-4">
-            <img src="{{ asset('images/logo.png') }}" alt="The Nice Park Rumpin" class="mx-auto h-28 rounded-2xl bg-white/95 p-2">
+            <img src="{{ asset('images/logo-transparent.png') }}" alt="The Nice Park Rumpin">
             <p class="mt-3 text-center text-sm text-white/80">{{ $isAdmin ? 'Panel admin' : 'Akun pelanggan' }}</p>
         </div>
 

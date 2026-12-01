@@ -27,8 +27,108 @@
     $heroName = $user?->name ?? 'Nama pemesan';
     $heroDate = \Carbon\Carbon::parse($date)->translatedFormat('j F Y');
 @endphp
+<style>
+    .pita {
+        position: fixed; top: 0; left: 0; right: 0; z-index: 60;
+        transform: translateY(-100%);
+        transition: transform .35s cubic-bezier(.2, .8, .2, 1);
+    }
+    .pita.is-open { transform: translateY(0); }
+    .pita.is-dragging { transition: none; }
 
-<div class="ribbon">{{ config('park.announcement') ?: 'PLAYGROUND • MINI ZOO • E-TICKET QR • BAYAR ONLINE' }}</div>
+    .pita__isi {
+        background: #ffc50f; color: #1b1f8f;
+        border-bottom: 4px solid #1b1f8f;
+        padding: 14px 16px; text-align: center;
+        font-weight: 800; letter-spacing: .08em; text-transform: uppercase;
+        font-size: clamp(.78rem, 2.4vw, 1.05rem);
+    }
+
+    /* Gagang yang tetap terlihat saat pita tersembunyi */
+    .pita__tarik {
+        position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+        width: 104px; height: 30px; padding: 0; cursor: grab; touch-action: none;
+        background: #ffc50f; border: 4px solid #1b1f8f; border-top: 0;
+        border-radius: 0 0 18px 18px;
+        display: grid; place-items: center;
+    }
+    .pita__tarik:active { cursor: grabbing; }
+    .pita__tarik:focus-visible { outline: 3px solid #1b1f8f; outline-offset: 3px; }
+    .pita__grip { width: 38px; height: 5px; border-radius: 3px; background: #1b1f8f; }
+
+    /* Isyarat kecil agar pengunjung tahu gagangnya bisa ditarik */
+    .pita:not(.is-open):not(.is-dragging) .pita__tarik { animation: pita-goyang 2.8s ease-in-out 1.2s 3; }
+    @keyframes pita-goyang { 0%, 100% { transform: translate(-50%, 0); } 50% { transform: translate(-50%, 6px); } }
+
+    @media (prefers-reduced-motion: reduce) {
+        .pita { transition: none; }
+        .pita__tarik { animation: none !important; }
+    }
+</style>
+<div id="pita" class="pita">
+    <div class="pita__isi" id="pita-isi" aria-hidden="true">
+    {{ config('park.announcement') ?: 'PLAYGROUND • MINI ZOO • E-TICKET QR • BAYAR ONLINE' }}
+    </div>
+    <button type="button" class="pita__tarik" aria-expanded="false" aria-controls="pita-isi"
+            aria-label="Tarik ke bawah untuk menampilkan info">
+        <span class="pita__grip"></span>
+    </button>
+</div>
+
+<script>
+    (() => {
+        const pita = document.getElementById('pita');
+        if (!pita) return;
+
+        const isi = pita.querySelector('.pita__isi');
+        const tarik = pita.querySelector('.pita__tarik');
+
+        let terbuka = false, menarik = false, bergerak = false, awalY = 0, tinggi = 0;
+
+        const atur = (buka) => {
+            terbuka = buka;
+            pita.classList.toggle('is-open', buka);
+            pita.style.transform = '';
+            tarik.setAttribute('aria-expanded', String(buka));
+            isi.setAttribute('aria-hidden', String(!buka));
+        };
+
+        tarik.addEventListener('pointerdown', (e) => {
+            menarik = true; bergerak = false;
+            awalY = e.clientY; tinggi = isi.offsetHeight;
+            pita.classList.add('is-dragging');
+            tarik.setPointerCapture(e.pointerId);
+        });
+
+        tarik.addEventListener('pointermove', (e) => {
+            if (!menarik) return;
+            const dy = e.clientY - awalY;
+            if (Math.abs(dy) > 4) bergerak = true;
+            const dasar = terbuka ? 0 : -tinggi;
+            const y = Math.min(0, Math.max(-tinggi, dasar + dy));
+            pita.style.transform = `translateY(${y}px)`;
+        });
+
+        const lepas = (e) => {
+            if (!menarik) return;
+            menarik = false;
+            pita.classList.remove('is-dragging');
+            const dy = e.clientY - awalY;
+
+            if (!bergerak) return atur(!terbuka);               // hanya diketuk
+            if (terbuka) atur(dy > -tinggi * 0.3);               // ditarik ke atas = tutup
+            else atur(dy > tinggi * 0.3);                        // ditarik ke bawah = buka
+        };
+        tarik.addEventListener('pointerup', lepas);
+        tarik.addEventListener('pointercancel', lepas);
+
+        // Keyboard (Enter / Spasi): klik tanpa pointer
+        tarik.addEventListener('click', (e) => { if (e.detail === 0) atur(!terbuka); });
+
+        // Esc menutup
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && terbuka) atur(false); });
+    })();
+</script>
 
 <main id="main">
 <section class="hero">
